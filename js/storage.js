@@ -472,3 +472,11 @@ function saveDailyBudgetPlan(plan) {
     data.dailyBudgetPlan = plan;
     return saveCurrentUserFinancialData(data);
 }
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function (err) {
+            console.warn("Service Worker registration failed:", err);
+        });
+    });
+}
