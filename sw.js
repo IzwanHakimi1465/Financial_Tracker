@@ -1,4 +1,4 @@
-const CACHE_NAME = "fintrack-pwa-v1";
+const CACHE_NAME = "fintrack-pwa-v2";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const ASSETS_TO_CACHE = [
   "./transactions.html",
   "./budget.html",
   "./daily-budget.html",
+  "./profile.html",
   "./css/style.css",
   "./js/storage.js",
   "./js/auth.js",
@@ -16,6 +17,7 @@ const ASSETS_TO_CACHE = [
   "./js/transactions.js",
   "./js/budget.js",
   "./js/daily-budget.js",
+  "./js/profile.js",
   "./images/logo.png.png",
   "./images/login_bg.jpeg"
 ];

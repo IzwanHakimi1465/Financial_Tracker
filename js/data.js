@@ -15,11 +15,25 @@ loadFinanceData();
 
 function formatCurrency(amount) {
     const val = Number(amount) || 0;
+    const preferredCurrency = financeData && financeData.profile && financeData.profile.currency;
+    const currencyCode = {
+        RM: "MYR",
+        USD: "USD",
+        SGD: "SGD",
+        EUR: "EUR",
+        GBP: "GBP"
+    }[preferredCurrency] || "MYR";
     return new Intl.NumberFormat("en-MY", {
         style: "currency",
-        currency: "MYR",
+        currency: currencyCode,
         minimumFractionDigits: 2
     }).format(val);
+}
+
+function escapeHtml(value) {
+    const element = document.createElement("div");
+    element.textContent = String(value == null ? "" : value);
+    return element.innerHTML;
 }
 
 function getTotalIncome() {

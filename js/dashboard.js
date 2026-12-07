@@ -137,8 +137,8 @@ function updateDashboard() {
                 const isIncome = txn.type === "Income";
 
                 row.innerHTML = `
-                    <td class="txn-date">${txn.date || "-"}</td>
-                    <td class="txn-category">${txn.category || "-"}</td>
+                    <td class="txn-date">${escapeHtml(txn.date || "-")}</td>
+                    <td class="txn-category">${escapeHtml(txn.category || "-")}</td>
                     <td>
                         <span class="pill ${isIncome ? 'pill-income' : 'pill-expense'}">
                             <i class="bi ${isIncome ? 'bi-arrow-down-short' : 'bi-arrow-up-short'}"></i>

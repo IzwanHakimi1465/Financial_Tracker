@@ -58,7 +58,8 @@ function createEmptyFinancialData() {
         transactions: [],
         budgets: [],
         savingsGoal: null,
-        dailyBudgetPlan: null
+        dailyBudgetPlan: null,
+        profile: {}
     };
 }
 
@@ -146,6 +147,14 @@ function getCurrentUsername() {
     return sessionStorage.getItem("username");
 }
 
+function getCurrentUser() {
+    const username = getCurrentUsername();
+    if (!username) return null;
+    return getUsers().find(user =>
+        user.username && user.username.toLowerCase() === username.toLowerCase()
+    ) || null;
+}
+
 function isUserLoggedIn() {
     const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
     const username = getCurrentUsername();
@@ -171,7 +180,10 @@ function getCurrentUserFinancialData() {
             transactions: Array.isArray(data.transactions) ? data.transactions : [],
             budgets: Array.isArray(data.budgets) ? data.budgets : [],
             savingsGoal: data.savingsGoal || null,
-            dailyBudgetPlan: data.dailyBudgetPlan || null
+            dailyBudgetPlan: data.dailyBudgetPlan || null,
+            profile: data.profile && typeof data.profile === "object" && !Array.isArray(data.profile)
+                ? data.profile
+                : {}
         };
     } catch (e) {
         console.error("Error parsing user financial data", e);
@@ -193,6 +205,16 @@ function saveCurrentUserFinancialData(data) {
         console.error("Error saving user financial data", e);
         return false;
     }
+}
+
+function saveCurrentUserProfile(profile) {
+    if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
+        console.error("Cannot save profile: Invalid profile data.");
+        return false;
+    }
+    const data = getCurrentUserFinancialData();
+    data.profile = Object.assign({}, data.profile || {}, profile);
+    return saveCurrentUserFinancialData(data);
 }
 
 function logoutCurrentUser() {
@@ -415,7 +437,11 @@ function injectThemeStyles() {
 
 function initTheme() {
     injectThemeStyles();
-    const savedTheme = localStorage.getItem("fintrack_theme") || "light";
+    const userData = getCurrentUsername() ? getCurrentUserFinancialData() : null;
+    const profileTheme = userData && userData.profile ? userData.profile.theme : "";
+    const savedTheme = profileTheme === "light" || profileTheme === "dark"
+        ? profileTheme
+        : getCurrentUsername() ? "dark" : localStorage.getItem("fintrack_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
     updateThemeToggleButtons(savedTheme);
 }
@@ -423,9 +449,16 @@ function initTheme() {
 function toggleTheme() {
     const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
     const newTheme = currentTheme === "dark" ? "light" : "dark";
+    const username = getCurrentUsername();
 
     document.documentElement.setAttribute("data-theme", newTheme);
-    localStorage.setItem("fintrack_theme", newTheme);
+    if (username) {
+        if (!saveCurrentUserProfile({ theme: newTheme })) {
+            console.error("Could not save the selected theme for the current user.");
+        }
+    } else {
+        localStorage.setItem("fintrack_theme", newTheme);
+    }
     updateThemeToggleButtons(newTheme);
 
     if (typeof renderExpenseChart === "function") {
@@ -453,7 +486,19 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 window.addEventListener("storage", function (event) {
-    if (event.key === "fintrack_theme" && event.newValue) {
+    const currentUsername = getCurrentUsername();
+    if (currentUsername && event.key === getUserDataKey(currentUsername) && event.newValue) {
+        try {
+            const userData = JSON.parse(event.newValue);
+            const theme = userData.profile && userData.profile.theme;
+            if (theme === "light" || theme === "dark") {
+                document.documentElement.setAttribute("data-theme", theme);
+                updateThemeToggleButtons(theme);
+            }
+        } catch (e) {
+            console.error("Error reading updated user theme", e);
+        }
+    } else if (event.key === "fintrack_theme" && event.newValue && !currentUsername) {
         document.documentElement.setAttribute("data-theme", event.newValue);
         updateThemeToggleButtons(event.newValue);
         if (typeof renderExpenseChart === "function") {

@@ -14,7 +14,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function formatRM(amount) {
     const num = Number(amount) || 0;
-    return "RM" + num.toFixed(2);
+    const profile = getCurrentUserFinancialData().profile || {};
+    const currency = profile.currency || "RM";
+    const currencyCode = currency === "RM" ? "MYR" : currency;
+    return new Intl.NumberFormat("en-MY", {
+        style: "currency",
+        currency: currencyCode,
+        minimumFractionDigits: 2
+    }).format(num);
 }
 
 function getTodayDateStr() {

@@ -39,14 +39,14 @@ function displayBudgets() {
         // Membina struktur HTML baris jadual beserta bar kemajuan (progress bar)
         const tr = document.createElement("tr");
         tr.innerHTML = `
-            <td class="cat-name">${item.category || "-"}</td>
+            <td class="cat-name">${escapeHtml(item.category || "-")}</td>
             <td class="val-limit">${formatCurrency(limit)}</td>
             <td class="val-spent">${formatCurrency(spent)}</td>
             <td class="${remClass} fw-semibold">${formatCurrency(remaining)}</td>
             <td style="min-width:130px;">
                 <div class="bgt-track"
                      role="progressbar"
-                     aria-label="${item.category || 'Budget'} used"
+                     aria-label="${escapeHtml(item.category || 'Budget')} used"
                      aria-valuenow="${Math.round(percentage)}"
                      aria-valuemin="0" aria-valuemax="100">
                     <div class="bgt-fill ${state}" style="width: ${percentage}%"></div>

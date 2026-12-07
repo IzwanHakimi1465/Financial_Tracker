@@ -147,19 +147,24 @@ document.addEventListener("DOMContentLoaded", function () {
             const row = document.createElement("tr");
 
             // Format date nicely if valid
-            const dateDisplay = txn.date || "-";
-            const descDisplay = txn.description ? `<div class="txn-desc text-truncate" style="max-width:220px;" title="${txn.description}">${txn.description}</div>` : "";
+            const dateDisplay = escapeHtml(txn.date || "-");
+            const categoryDisplay = escapeHtml(txn.category || "-");
+            const descDisplay = txn.description
+                ? `<div class="txn-desc text-truncate" style="max-width:220px;" title="${escapeHtml(txn.description)}">${escapeHtml(txn.description)}</div>`
+                : "";
+            const transactionId = escapeHtml(txn.id || "");
+            const transactionType = escapeHtml(txn.type || "Expense");
 
             row.innerHTML = `
                 <td class="txn-date">${dateDisplay}</td>
                 <td>
-                    <div class="txn-category">${txn.category || "-"}</div>
+                    <div class="txn-category">${categoryDisplay}</div>
                     ${descDisplay}
                 </td>
                 <td>
                     <span class="pill ${isIncome ? 'pill-income' : 'pill-expense'}">
                         <i class="bi ${isIncome ? 'bi-arrow-down-short' : 'bi-arrow-up-short'}"></i>
-                        ${txn.type || "Expense"}
+                        ${transactionType}
                     </span>
                 </td>
                 <td class="txn-amount ${isIncome ? 'amt-income' : 'amt-expense'}" style="text-align:right;">
@@ -168,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <td style="text-align:center; width: 60px;">
                     <button type="button" 
                             class="btn-delete-txn" 
-                            data-id="${txn.id || ''}" 
+                            data-id="${transactionId}"
                             title="Delete transaction" 
                             aria-label="Delete transaction">
                         <i class="bi bi-trash3-fill"></i>
