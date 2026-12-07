@@ -1,0 +1,1501 @@
+/* ==========================================================================
+   FinTrack - Main Stylesheet (Classic Navy & Champagne Gold Theme)
+   Course: IMS566 - Advanced Web Design Development and Content Management
+   Author: Izwan Hakimi
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CSS Variables & Theme Palettes (Dark Mode Default & Light Mode)
+   -------------------------------------------------------------------------- */
+:root {
+    /* Brand Accent Colors */
+    --navy-deep: #0E1726;
+    --navy: #1A2942;
+    --navy-light: #263B5E;
+    --gold: #C5A059;
+    --gold-light: #DFC286;
+
+    /* Dark Mode Surfaces */
+    --bg-base: #0B121E;
+    --bg-card: #131E30;
+    --bg-card2: #19263D;
+    --bg-chart: linear-gradient(160deg, #162338 0%, #0E1726 100%);
+    --bg-input: #1C2B45;
+    --bg-track: #223352;
+    --bg-nav: #0A111C;
+    --bg-table-head: linear-gradient(90deg, #0E1726 0%, #1A2942 100%);
+    --bg-login-card: rgba(19, 30, 48, 0.90);
+    --bg-login-overlay: linear-gradient(135deg, rgba(10, 17, 28, 0.84), rgba(26, 41, 66, 0.72), rgba(10, 17, 28, 0.88));
+
+    /* Dark Mode Typography */
+    --txt: #F8F5EE;
+    --txt-mid: #CBD2DC;
+    --txt-muted: #8B9BB2;
+    --border-subtle: rgba(197, 160, 89, 0.18);
+
+    /* Semantic Status Colors */
+    --green: #2ECC9A;
+    --green-bg: rgba(46, 204, 154, 0.12);
+    --red: #E05C5C;
+    --red-bg: rgba(224, 92, 92, 0.12);
+    --amber: #E8A830;
+
+    /* Border Radius & Shadows */
+    --r-lg: 18px;
+    --r-md: 14px;
+    --r-sm: 9px;
+    --sh: 0 6px 24px rgba(0, 0, 0, 0.42);
+    --sh-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --sh-md: 0 8px 28px rgba(0, 0, 0, 0.48);
+    --sh-lg: 0 16px 48px rgba(0, 0, 0, 0.58);
+}
+
+/* Light Mode Overrides */
+[data-theme="light"] {
+    --bg-base: #F4F1EA;
+    --bg-card: #FFFFFF;
+    --bg-card2: #F9F7F2;
+    --bg-chart: linear-gradient(160deg, #FFFFFF 0%, #F7F4EC 100%);
+    --bg-input: #F2EFE9;
+    --bg-track: #E4DFD3;
+    --bg-nav: #1A2942;
+    --bg-table-head: linear-gradient(90deg, #1A2942 0%, #24385B 100%);
+    --bg-login-card: rgba(255, 255, 255, 0.92);
+    --bg-login-overlay: linear-gradient(135deg, rgba(244, 241, 234, 0.35), rgba(26, 41, 66, 0.25), rgba(244, 241, 234, 0.40));
+
+    --txt: #1A2942;
+    --txt-mid: #3E4F6B;
+    --txt-muted: #6C7A91;
+    --border-subtle: rgba(26, 41, 66, 0.12);
+
+    --green: #169B70;
+    --green-bg: rgba(22, 155, 112, 0.10);
+    --red: #C93B3B;
+    --red-bg: rgba(201, 59, 59, 0.10);
+    --amber: #C98614;
+
+    --sh: 0 6px 24px rgba(26, 41, 66, 0.08);
+    --sh-sm: 0 4px 16px rgba(26, 41, 66, 0.06);
+    --sh-md: 0 8px 28px rgba(26, 41, 66, 0.10);
+    --sh-lg: 0 16px 48px rgba(26, 41, 66, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   2. Global Reset & Sticky Footer Layout
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--txt);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+main {
+    flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   3. Theme Toggle & Password Visibility Buttons
+   -------------------------------------------------------------------------- */
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--navy);
+    color: var(--gold-light);
+    border: 1.5px solid var(--gold);
+    border-radius: 30px;
+    padding: 7px 15px;
+    font-size: 0.80rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    background: var(--navy-light);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--txt-muted);
+    font-size: 1.05rem;
+    padding: 4px;
+    cursor: pointer;
+    z-index: 5;
+    transition: color 0.2s ease;
+}
+
+.password-toggle-btn:hover {
+    color: var(--gold);
+}
+
+/* --------------------------------------------------------------------------
+   4. Authentication Pages (index.html & signup.html)
+   -------------------------------------------------------------------------- */
+body.login-page {
+    background-color: var(--bg-base);
+    color: var(--txt);
+    position: relative;
+    z-index: 0;
+}
+
+body.login-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("../images/login_bg.jpeg");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    opacity: 0.28;
+    z-index: -1;
+    pointer-events: none;
+}
+
+[data-theme="light"] body.login-page::before {
+    opacity: 0.32;
+    mix-blend-mode: multiply;
+    filter: contrast(1.15);
+}
+
+.login-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-login-card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 40px 32px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(197, 160, 89, 0.35);
+    box-shadow: var(--sh-lg);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.25s ease;
+}
+
+.login-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--navy), var(--gold), var(--gold-light), var(--gold), var(--navy));
+}
+
+.login-card:hover {
+    transform: translateY(-3px);
+}
+
+.login-card h1,
+.login-title {
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 55%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 2.35rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+}
+
+[data-theme="light"] .login-card h1,
+[data-theme="light"] .login-title {
+    background: linear-gradient(90deg, var(--navy) 0%, #2C4670 60%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.login-card .text-muted {
+    color: var(--txt-muted) !important;
+}
+
+.login-heading {
+    color: var(--gold-light);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+[data-theme="light"] .login-heading {
+    color: var(--navy);
+}
+
+.login-card .form-label {
+    color: var(--txt-mid);
+    font-weight: 600;
+    font-size: 0.88rem;
+    margin-bottom: 7px;
+}
+
+.login-card .form-control {
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid rgba(197, 160, 89, 0.30);
+    border-radius: 10px;
+    background-color: var(--bg-input);
+    color: var(--txt);
+    font-size: 0.95rem;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.login-card .form-control::placeholder {
+    color: var(--txt-muted);
+}
+
+.login-card .form-control:focus {
+    border-color: var(--gold);
+    background-color: var(--bg-input);
+    box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.22);
+    outline: none;
+    color: var(--txt);
+}
+
+.login-card .btn-primary {
+    min-height: 48px;
+    margin-top: 8px;
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color: var(--gold-light);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.login-card .btn-primary:hover {
+    background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy) 100%);
+    border-color: var(--gold-light);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+.login-card .btn-primary:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+#errorMessage {
+    font-size: 0.88rem;
+    margin-top: 8px;
+    margin-bottom: 0;
+    color: var(--red);
+}
+
+/* --------------------------------------------------------------------------
+   5. Unified Top Navigation Bar (Consistent Across Internal Pages)
+   -------------------------------------------------------------------------- */
+.ft-nav {
+    background: var(--bg-nav);
+    border-bottom: 2.5px solid var(--gold);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+
+.ft-nav .container {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.ft-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 0;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.ft-brand:hover {
+    opacity: 0.88;
+}
+
+.ft-brand-logo {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    color: var(--navy-deep);
+    box-shadow: 0 2px 8px rgba(197, 160, 89, 0.35);
+    flex-shrink: 0;
+}
+
+.ft-brand-name {
+    font-size: 1.40rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    background: linear-gradient(100deg, #FFFFFF 35%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.ft-nav .navbar-toggler {
+    border: 1.5px solid rgba(197, 160, 89, 0.6);
+    padding: 5px 9px;
+}
+
+.ft-nav .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28223,194,134,0.95%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.ft-nav .nav-link {
+    color: rgba(248, 245, 238, 0.78) !important;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 17px 13px !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2.5px;
+    text-decoration: none;
+    transition: color 0.18s, border-color 0.18s;
+    white-space: nowrap;
+}
+
+.ft-nav .nav-link:hover {
+    color: var(--gold-light) !important;
+}
+
+.ft-nav .nav-link.active {
+    color: var(--gold-light) !important;
+    border-bottom-color: var(--gold);
+    font-weight: 700;
+}
+
+.ft-nav .nav-link.nav-out {
+    color: rgba(248, 245, 238, 0.55) !important;
+}
+
+.ft-nav .nav-link.nav-out:hover {
+    color: #F48989 !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Dashboard Hero Banner & Summary Stat Cards
+   -------------------------------------------------------------------------- */
+.dash-hero {
+    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 55%, #2B436B 100%);
+    padding: 44px 0 50px;
+    position: relative;
+    overflow: hidden;
+}
+
+.dash-hero::before,
+.dash-hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+}
+
+.dash-hero::before {
+    width: 420px;
+    height: 420px;
+    background: var(--gold);
+    top: -140px;
+    right: -100px;
+}
+
+.dash-hero::after {
+    width: 260px;
+    height: 260px;
+    background: var(--gold-light);
+    bottom: -100px;
+    left: -60px;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(197, 160, 89, 0.18);
+    border: 1px solid rgba(197, 160, 89, 0.40);
+    border-radius: 30px;
+    color: var(--gold-light);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 13px;
+    margin-bottom: 14px;
+}
+
+.hero-eyebrow .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.4;
+        transform: scale(0.7);
+    }
+}
+
+.dash-hero h1 {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+}
+
+.dash-hero h1 span {
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.dash-hero p {
+    color: rgba(248, 245, 238, 0.75);
+    font-size: 0.95rem;
+    max-width: 480px;
+    line-height: 1.6;
+}
+
+.hero-rule {
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold) 0%, rgba(197, 160, 89, 0.15) 100%);
+    border: none;
+    margin: 0;
+}
+
+.stats-strip {
+    margin-top: -36px;
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 10;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border-radius: var(--r-lg);
+    padding: 22px 20px 18px;
+    box-shadow: var(--sh-md);
+    border: 1px solid var(--border-subtle);
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--sh-lg);
+    border-color: var(--gold);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+}
+
+.stat-card.sc-income::before {
+    background: linear-gradient(90deg, var(--green), #3dd6a3);
+}
+
+.stat-card.sc-expense::before {
+    background: linear-gradient(90deg, var(--red), #f08080);
+}
+
+.stat-card.sc-balance::before {
+    background: linear-gradient(90deg, var(--navy), var(--navy-light));
+}
+
+.stat-card.sc-savings::before {
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+}
+
+.stat-card-bg-icon {
+    position: absolute;
+    bottom: -10px;
+    right: -4px;
+    font-size: 5.5rem;
+    opacity: 0.06;
+    line-height: 1;
+    pointer-events: none;
+    color: var(--gold);
+}
+
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 14px;
+}
+
+.si-income {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.si-expense {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.si-balance {
+    background: rgba(38, 59, 94, 0.18);
+    color: #5C8AE6;
+}
+
+.si-savings {
+    background: rgba(197, 160, 89, 0.16);
+    color: var(--gold);
+}
+
+.stat-label {
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--txt-muted);
+    margin-bottom: 3px;
+}
+
+.stat-value {
+    font-size: 1.62rem;
+    font-weight: 800;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    margin-bottom: 3px;
+}
+
+.sv-income {
+    color: var(--green);
+}
+
+.sv-expense {
+    color: var(--red);
+}
+
+.sv-balance {
+    color: #5C8AE6;
+}
+
+[data-theme="light"] .sv-balance {
+    color: var(--navy);
+}
+
+.sv-savings {
+    color: var(--gold);
+}
+
+[data-theme="light"] .sv-savings {
+    color: #9E7B32;
+}
+
+.stat-sub {
+    font-size: 0.76rem;
+    color: var(--txt-muted);
+}
+
+.mb-section {
+    margin-bottom: 28px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Sub-Page Header & Summary Cards (Transactions & Budget Pages)
+   -------------------------------------------------------------------------- */
+.page-header {
+    padding: 36px 0 24px;
+}
+
+.header-accent {
+    display: inline-block;
+    width: 38px;
+    height: 3.5px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    margin-bottom: 12px;
+}
+
+.page-header h1 {
+    font-size: 1.70rem;
+    font-weight: 800;
+    color: var(--txt);
+    margin-bottom: 5px;
+}
+
+.page-header p {
+    color: var(--txt-muted);
+    font-size: 0.90rem;
+    margin: 0;
+}
+
+.sum-card {
+    background: var(--bg-card);
+    border-radius: var(--r-lg);
+    padding: 20px 18px 16px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--sh);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s, box-shadow 0.22s;
+}
+
+.sum-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sh-lg);
+}
+
+.sum-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+}
+
+.sum-income::before,
+.sc-remain::before {
+    background: linear-gradient(90deg, var(--green), #3dd6a3);
+}
+
+.sum-expense::before,
+.sc-spent::before {
+    background: linear-gradient(90deg, var(--red), #f08080);
+}
+
+.sum-balance::before {
+    background: linear-gradient(90deg, var(--navy), var(--navy-light));
+}
+
+.sc-total::before {
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+}
+
+.sum-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--txt-muted);
+    margin-bottom: 4px;
+}
+
+.sum-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.sv-total {
+    color: var(--gold);
+}
+
+[data-theme="light"] .sv-total {
+    color: #9E7B32;
+}
+
+.sv-spent {
+    color: var(--red);
+}
+
+.sv-remain {
+    color: var(--green);
+}
+
+/* --------------------------------------------------------------------------
+   8. Content Cards, Charts & Savings Goal Widgets
+   -------------------------------------------------------------------------- */
+.ft-card {
+    background: var(--bg-card);
+    border-radius: var(--r-lg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--sh);
+    overflow: hidden;
+}
+
+.ft-card-header {
+    padding: 18px 22px 15px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ft-card-header-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--gold);
+    margin-bottom: 2px;
+}
+
+[data-theme="light"] .card-eyebrow {
+    color: #9E7B32;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--txt);
+    margin: 0;
+}
+
+.card-sub {
+    font-size: 0.78rem;
+    color: var(--txt-muted);
+    margin: 2px 0 0;
+}
+
+.ft-card-body {
+    padding: 22px;
+}
+
+/* Chart Card (Adaptive for Light & Dark Mode) */
+.chart-card {
+    background: var(--bg-chart);
+    border-color: rgba(197, 160, 89, 0.25);
+}
+
+.chart-container {
+    position: relative;
+    height: 270px;
+}
+
+/* Savings Goal Widget */
+.goal-pct-ring {
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: -2px;
+    line-height: 1;
+}
+
+[data-theme="light"] .goal-pct-ring {
+    color: var(--navy);
+}
+
+.goal-pct-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--txt-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.goal-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.goal-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(197, 160, 89, 0.16);
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: var(--gold);
+    flex-shrink: 0;
+}
+
+.goal-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--txt);
+}
+
+.goal-label,
+.goal-amounts {
+    font-size: 0.82rem;
+    color: var(--txt-mid);
+}
+
+.progress-track,
+.goal-track {
+    background: var(--bg-track);
+    border-radius: 30px;
+    height: 13px;
+    overflow: hidden;
+    margin: 12px 0 8px;
+}
+
+#savingsProgressFill,
+.goal-fill {
+    height: 100%;
+    border-radius: 30px;
+    background: linear-gradient(90deg, var(--navy-light) 0%, var(--gold) 100%);
+    transition: width 1s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+}
+
+#savingsProgressFill::after,
+.goal-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    animation: shimmer 2.3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        left: -60%;
+    }
+    100% {
+        left: 130%;
+    }
+}
+
+.goal-remaining,
+.goal-note {
+    font-size: 0.81rem;
+    color: var(--txt-muted);
+    margin-top: 8px;
+}
+
+.goal-pill-row,
+.goal-stats-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+.goal-pill {
+    flex: 1;
+    min-width: 105px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+    padding: 10px 14px;
+}
+
+.goal-pill-label,
+.gp-label {
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--txt-muted);
+}
+
+.goal-pill-value,
+.gp-value {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin-top: 2px;
+}
+
+[data-theme="light"] .goal-pill-value,
+[data-theme="light"] .gp-value {
+    color: var(--navy);
+}
+
+/* --------------------------------------------------------------------------
+   9. Forms, Buttons & Modals
+   -------------------------------------------------------------------------- */
+.btn-add {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color: var(--gold-light);
+    border: 1.5px solid var(--gold);
+    border-radius: var(--r-sm);
+    font-size: 0.875rem;
+    font-weight: 700;
+    padding: 9px 20px;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.btn-add:hover {
+    background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy) 100%);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+.btn-edit-goal {
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    border-radius: var(--r-sm);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    background: rgba(197, 160, 89, 0.10);
+    transition: all 0.2s;
+}
+
+[data-theme="light"] .btn-edit-goal {
+    color: var(--navy);
+    background: rgba(26, 41, 66, 0.06);
+}
+
+.btn-edit-goal:hover {
+    background: var(--gold);
+    color: var(--navy-deep);
+}
+
+.search-input {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+    color: var(--txt);
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    max-width: 260px;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-input::placeholder {
+    color: var(--txt-muted);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.20);
+    background: var(--bg-input);
+    color: var(--txt);
+}
+
+.ft-form-label {
+    font-size: 0.80rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--txt-mid);
+    margin-bottom: 6px;
+}
+
+.ft-form-control,
+.ft-form-select {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--r-sm);
+    color: var(--txt);
+    font-size: 0.90rem;
+    padding: 10px 14px;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ft-form-control:focus,
+.ft-form-select:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.20);
+    background: var(--bg-input);
+    color: var(--txt);
+}
+
+.ft-form-select option {
+    background: var(--bg-card);
+    color: var(--txt);
+}
+
+.ft-form-control::placeholder {
+    color: var(--txt-muted);
+}
+
+/* Custom Adaptive Modal */
+.ft-modal .modal-content {
+    background: var(--bg-card);
+    border: 1.5px solid var(--gold);
+    border-radius: var(--r-lg);
+    color: var(--txt);
+    box-shadow: var(--sh-lg);
+}
+
+.ft-modal .modal-header {
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 18px 24px;
+}
+
+.ft-modal .modal-body {
+    padding: 24px;
+}
+
+.ft-modal .modal-footer {
+    border-top: 1px solid var(--border-subtle);
+    padding: 16px 24px;
+}
+
+/* --------------------------------------------------------------------------
+   10. Data Tables, Badges & Budget Progress Bars
+   -------------------------------------------------------------------------- */
+.txn-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 22px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn-view-all {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--gold);
+    border: 1.5px solid var(--gold);
+    border-radius: var(--r-sm);
+    padding: 5px 15px;
+    background: transparent;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+[data-theme="light"] .btn-view-all {
+    color: var(--navy);
+}
+
+.btn-view-all:hover {
+    background: var(--gold);
+    color: var(--navy-deep);
+}
+
+.ft-table {
+    margin: 0;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ft-table thead tr {
+    background: var(--bg-table-head);
+}
+
+.ft-table thead th {
+    color: var(--gold-light);
+    font-size: 0.70rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 12px 18px;
+    border: none;
+    white-space: nowrap;
+}
+
+.ft-table tbody tr {
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background 0.15s;
+}
+
+.ft-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.ft-table tbody tr:hover {
+    background: rgba(197, 160, 89, 0.06);
+}
+
+.ft-table tbody td {
+    padding: 13px 18px;
+    font-size: 0.875rem;
+    vertical-align: middle;
+    border: none;
+    color: var(--txt);
+}
+
+.txn-date {
+    color: var(--txt-muted);
+    font-size: 0.80rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.txn-category,
+.cat-name {
+    font-weight: 600;
+    color: var(--txt);
+}
+
+.txn-desc {
+    color: var(--txt-mid);
+    font-size: 0.82rem;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 30px;
+    letter-spacing: 0.2px;
+}
+
+.pill-income {
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid rgba(46, 204, 154, 0.25);
+}
+
+.pill-expense {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid rgba(224, 92, 92, 0.25);
+}
+
+.txn-amount {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.amt-income,
+.txn-income {
+    color: var(--green);
+}
+
+.amt-expense,
+.txn-expense {
+    color: var(--red);
+}
+
+.empty-msg {
+    padding: 36px;
+    text-align: center;
+    color: var(--txt-muted);
+    font-size: 0.88rem;
+}
+
+.btn-delete-txn {
+    background: transparent;
+    border: none;
+    color: var(--txt-muted);
+    font-size: 0.95rem;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.18s, background 0.18s;
+}
+
+.btn-delete-txn:hover {
+    color: var(--red);
+    background: var(--red-bg);
+}
+
+/* Budget Category Progress Indicators */
+.val-limit {
+    color: var(--txt-mid);
+}
+
+.val-spent {
+    font-weight: 600;
+}
+
+.val-ok {
+    color: var(--green);
+}
+
+.val-warn {
+    color: var(--amber);
+}
+
+.val-over {
+    color: var(--red);
+}
+
+.bgt-track {
+    background: var(--bg-track);
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    min-width: 100px;
+}
+
+.bgt-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.8s ease;
+}
+
+.bgt-fill.ok {
+    background: linear-gradient(90deg, var(--green), #3dd6a3);
+}
+
+.bgt-fill.warn {
+    background: linear-gradient(90deg, var(--amber), #f0c84d);
+}
+
+.bgt-fill.over {
+    background: linear-gradient(90deg, var(--red), #f08080);
+}
+
+.bgt-pct {
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   11. Unified Application Footer (Consistent Across All 5 Pages)
+   -------------------------------------------------------------------------- */
+.ft-footer {
+    background: var(--bg-nav);
+    border-top: 2.5px solid var(--gold);
+    color: #F8F5EE;
+    text-align: center;
+    padding: 18px 16px;
+    font-size: 0.80rem;
+    margin-top: 48px;
+}
+
+.ft-footer p {
+    color: #F8F5EE;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.ft-footer small {
+    color: var(--gold-light);
+    font-size: 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   12. Responsive Breakpoints & Accessibility
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+    .ft-nav .navbar-collapse {
+        background: var(--bg-nav);
+        border-top: 1px solid rgba(197, 160, 89, 0.25);
+        padding: 10px 14px 16px;
+        margin-top: 8px;
+        border-radius: 0 0 var(--r-sm) var(--r-sm);
+    }
+
+    .ft-nav .nav-link {
+        padding: 12px 10px !important;
+        border-bottom: none;
+        border-left: 3px solid transparent;
+        margin-bottom: 2px;
+    }
+
+    .ft-nav .nav-link.active {
+        border-left-color: var(--gold);
+        background: rgba(197, 160, 89, 0.10);
+    }
+}
+
+@media (max-width: 767px) {
+    .dash-hero {
+        padding: 30px 0 40px;
+    }
+
+    .dash-hero h1 {
+        font-size: 1.55rem;
+    }
+
+    .stats-strip {
+        margin-top: -24px;
+    }
+
+    .stat-value {
+        font-size: 1.35rem;
+    }
+
+    .page-header {
+        padding: 24px 0 16px;
+    }
+
+    .page-header h1 {
+        font-size: 1.4rem;
+    }
+
+    .sum-value {
+        font-size: 1.25rem;
+    }
+
+    .sum-card {
+        padding: 16px 14px 14px;
+    }
+
+    .ft-card-header,
+    .txn-header {
+        padding: 14px 16px;
+    }
+
+    .ft-card-body {
+        padding: 16px;
+    }
+
+    .search-input {
+        max-width: 100%;
+    }
+
+    .ft-table thead th,
+    .ft-table tbody td {
+        padding: 10px 12px;
+        font-size: 0.82rem;
+    }
+
+    .btn-add {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    body.login-page .login-card {
+        padding: 28px 18px;
+        border-radius: 16px;
+    }
+
+    .login-card h1,
+    .login-title {
+        font-size: 1.85rem;
+    }
+
+    .login-heading {
+        font-size: 1.15rem;
+    }
+
+    .login-card .form-control {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .login-card .btn-primary {
+        min-height: 46px;
+        font-size: 0.95rem;
+    }
+
+    .goal-pct-ring {
+        font-size: 2.1rem;
+    }
+
+    .goal-name {
+        font-size: 0.95rem;
+    }
+
+    .goal-header {
+        gap: 10px;
+    }
+
+    .goal-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+
+    .chart-container {
+        height: 230px;
+    }
+
+    .goal-pill-row,
+    .goal-stats-row {
+        gap: 8px;
+    }
+
+    .goal-pill {
+        min-width: unset;
+        padding: 8px 10px;
+    }
+
+    .goal-pill-value,
+    .gp-value {
+        font-size: 0.88rem;
+    }
+
+    .stat-card {
+        padding: 16px 14px;
+    }
+
+    .stat-value {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 360px) {
+    body.login-page .login-card {
+        padding: 22px 14px;
+    }
+
+    .login-card h1,
+    .login-title {
+        font-size: 1.65rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    .login-card,
+    .login-card .form-control,
+    .login-card .btn-primary,
+    .stat-card,
+    #savingsProgressFill,
+    #savingsProgressFill::after,
+    .goal-fill,
+    .goal-fill::after,
+    .hero-eyebrow .dot {
+        transition: none;
+        animation: none;
+    }
+
+    .login-card:hover,
+    .login-card .btn-primary:hover {
+        transform: none;
+    }
+}

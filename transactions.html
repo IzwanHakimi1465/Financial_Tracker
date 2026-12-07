@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Document Metadata & Content Management -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FinTrack - Manage, search, and record your daily income and expenses.">
+    <meta name="keywords" content="FinTrack, Transactions, Income, Expenses, Financial Tracker, IMS566">
+    <meta name="author" content="Izwan Hakimi">
+    <title>FinTrack | Transactions</title>
+
+    <!-- Route Protection & Theme Initialization -->
+    <script src="js/storage.js"></script>
+    <script>
+        requireAuth();
+    </script>
+
+    <!-- Google Fonts, Bootstrap 5.3.3 CSS & Bootstrap Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- External Custom Stylesheet (Classic Navy & Champagne Gold Theme) -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Top Responsive Navigation Bar -->
+    <nav class="navbar navbar-expand-lg ft-nav">
+        <div class="container">
+
+            <!-- Unified Brand SVG Logo & Title -->
+            <a class="ft-brand" href="dashboard.html">
+                <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <circle cx="32" cy="32" r="30" fill="#1A2942" stroke="#C5A059" stroke-width="3" />
+                    <rect x="18" y="34" width="6" height="12" rx="2" fill="#E6DFD3" />
+                    <rect x="29" y="26" width="6" height="20" rx="2" fill="#C5A059" />
+                    <rect x="40" y="18" width="6" height="28" rx="2" fill="#DFC286" />
+                    <path d="M18 27L28 20L35 23L45 14" stroke="#F8F5EE" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                <span class="ft-brand-name">FinTrack</span>
+            </a>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+                aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Menu Links & Theme Switcher -->
+            <div class="collapse navbar-collapse" id="mainNavigation">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="transactions.html">
+                            <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Transactions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="budget.html">
+                            <i class="bi bi-pie-chart" aria-hidden="true"></i> Budget Goals
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="daily-budget.html">
+                            <i class="bi bi-calendar-check" aria-hidden="true"></i> Daily Budget
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-out" href="index.html" id="logoutLink">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Logout
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()"
+                            aria-label="Switch to Light Mode">
+                            <i class="bi bi-sun-fill" aria-hidden="true"></i> <span>Light Mode</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Main Transactions Content -->
+    <main class="container">
+
+        <!-- Page Title Header -->
+        <header class="page-header">
+            <div class="header-accent"></div>
+            <h1>Transactions</h1>
+            <p>View all your income and expenses in one place.</p>
+        </header>
+
+        <!-- Section 1: Financial Summary Strip -->
+        <section class="row g-3 mb-4" aria-label="Transaction Summary">
+            <div class="col-12 col-md-4">
+                <div class="sum-card sum-income">
+                    <div class="sum-label">Total Income</div>
+                    <div class="sum-value sv-income" id="totalIncome">RM0.00</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="sum-card sum-expense">
+                    <div class="sum-label">Total Expenses</div>
+                    <div class="sum-value sv-expense" id="totalExpenses">RM0.00</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="sum-card sum-balance">
+                    <div class="sum-label">Available Balance</div>
+                    <div class="sum-value sv-balance" id="availableBalance">RM0.00</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Add New Transaction Form Card -->
+        <section class="ft-card mb-4" aria-label="Add New Transaction">
+            <div class="ft-card-header">
+                <div>
+                    <div class="card-eyebrow">
+                        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>New Entry
+                    </div>
+                    <h2 class="card-title">Add Income or Expense</h2>
+                </div>
+            </div>
+            <div class="ft-card-body">
+                <div id="transactionMessage" class="alert d-none" role="alert"></div>
+
+                <form id="transactionForm">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label for="transactionType" class="ft-form-label">
+                                Transaction Type <span class="text-danger">*</span>
+                            </label>
+                            <select id="transactionType" class="ft-form-select" required>
+                                <option value="Expense" selected>Expense</option>
+                                <option value="Income">Income</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="transactionDate" class="ft-form-label">
+                                Date <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" id="transactionDate" class="ft-form-control" required>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="transactionAmount" class="ft-form-label">
+                                Amount (RM) <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" id="transactionAmount" class="ft-form-control" step="0.01" min="0.01"
+                                placeholder="e.g. 50.00" required>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="transactionCategory" class="ft-form-label">
+                                Category <span class="text-danger">*</span>
+                            </label>
+                            <select id="transactionCategory" class="ft-form-select" required></select>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="transactionDescription" class="ft-form-label">Description (Optional)</label>
+                            <input type="text" id="transactionDescription" class="ft-form-control" maxlength="100"
+                                placeholder="e.g. Lunch with colleagues">
+                        </div>
+
+                        <div class="col-12 text-end pt-2">
+                            <button type="submit" class="btn-add">
+                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Add Transaction
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Section 3: Transaction History Data Table -->
+        <section class="ft-card mb-5" aria-label="Transaction History">
+            <div class="ft-card-header">
+                <div>
+                    <div class="card-eyebrow">
+                        <i class="bi bi-clock-history me-1" aria-hidden="true"></i>History
+                    </div>
+                    <h2 class="card-title">Transaction History</h2>
+                </div>
+                <input type="search" id="searchTransaction" class="search-input"
+                    placeholder="Search transactions..." aria-label="Search transactions">
+            </div>
+
+            <div class="table-responsive">
+                <table class="ft-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Category &amp; Description</th>
+                            <th scope="col">Type</th>
+                            <th scope="col" class="text-end">Amount</th>
+                            <th scope="col" class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionTableBody"></tbody>
+                </table>
+            </div>
+
+            <p id="emptyMessage" class="empty-msg d-none">No transactions found.</p>
+        </section>
+
+    </main>
+
+    <!-- Unified Application Footer -->
+    <footer class="ft-footer">
+        <div class="container">
+            <p>FinTrack &copy; 2026. All Rights Reserved.</p>
+            <small>Developed for IMS566 Individual Project &mdash; Advanced Web Design Development &amp; Content Management</small>
+        </div>
+    </footer>
+
+    <!-- External Libraries & Application Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/transactions.js"></script>
+
+    <!-- Logout Handler -->
+    <script>
+        const logoutLink = document.getElementById("logoutLink");
+        if (logoutLink) {
+            logoutLink.addEventListener("click", function (e) {
+                e.preventDefault();
+                logoutCurrentUser();
+            });
+        }
+    </script>
+
+</body>
+
+</html>

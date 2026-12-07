@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Document Metadata & Content Management -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FinTrack - Plan your monthly category budgets and track your personal savings target.">
+    <meta name="keywords" content="FinTrack, Budget Goals, Monthly Budget, Savings Target, Expense Management, IMS566">
+    <meta name="author" content="Izwan Hakimi">
+    <title>FinTrack | Budget Goals</title>
+
+    <!-- Route Protection & Theme Initialization -->
+    <script src="js/storage.js"></script>
+    <script>
+        requireAuth();
+    </script>
+
+    <!-- Google Fonts, Bootstrap 5.3.3 CSS & Bootstrap Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- External Custom Stylesheet (Classic Navy & Champagne Gold Theme) -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Top Responsive Navigation Bar -->
+    <nav class="navbar navbar-expand-lg ft-nav">
+        <div class="container">
+
+            <!-- Unified Brand SVG Logo & Title -->
+            <a class="ft-brand" href="dashboard.html">
+                <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <circle cx="32" cy="32" r="30" fill="#1A2942" stroke="#C5A059" stroke-width="3" />
+                    <rect x="18" y="34" width="6" height="12" rx="2" fill="#E6DFD3" />
+                    <rect x="29" y="26" width="6" height="20" rx="2" fill="#C5A059" />
+                    <rect x="40" y="18" width="6" height="28" rx="2" fill="#DFC286" />
+                    <path d="M18 27L28 20L35 23L45 14" stroke="#F8F5EE" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                <span class="ft-brand-name">FinTrack</span>
+            </a>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+                aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Menu Links & Theme Switcher -->
+            <div class="collapse navbar-collapse" id="mainNavigation">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="transactions.html">
+                            <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Transactions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="budget.html">
+                            <i class="bi bi-pie-chart" aria-hidden="true"></i> Budget Goals
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="daily-budget.html">
+                            <i class="bi bi-calendar-check" aria-hidden="true"></i> Daily Budget
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-out" href="index.html" id="logoutLink">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Logout
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()"
+                            aria-label="Switch to Light Mode">
+                            <i class="bi bi-sun-fill" aria-hidden="true"></i> <span>Light Mode</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Main Budget Content -->
+    <main class="container">
+
+        <!-- Page Title Header -->
+        <header class="page-header">
+            <div class="header-accent"></div>
+            <h1>Budget Goals</h1>
+            <p>Plan your monthly spending and track your savings target.</p>
+        </header>
+
+        <!-- Section 1: Budget Summary Strip -->
+        <section class="row g-3 mb-4" aria-label="Budget Summary">
+            <div class="col-12 col-md-4">
+                <div class="sum-card sc-total">
+                    <div class="sum-label">Total Budget</div>
+                    <div class="sum-value sv-total" id="totalBudget">RM0.00</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="sum-card sc-spent">
+                    <div class="sum-label">Total Spent</div>
+                    <div class="sum-value sv-spent" id="totalSpent">RM0.00</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="sum-card sc-remain">
+                    <div class="sum-label">Budget Remaining</div>
+                    <div class="sum-value sv-remain" id="budgetRemaining">RM0.00</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Monthly Budget Breakdown Data Table -->
+        <section class="ft-card mb-4" aria-label="Monthly Budget Breakdown">
+            <div class="ft-card-header">
+                <div class="ft-card-header-left">
+                    <div class="card-eyebrow">
+                        <i class="bi bi-wallet2 me-1" aria-hidden="true"></i>Monthly Plan
+                    </div>
+                    <h2 class="card-title">Monthly Budget</h2>
+                    <p class="card-sub">Track how much you've spent against each category limit.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="ft-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Category</th>
+                            <th scope="col">Budget (RM)</th>
+                            <th scope="col">Spent (RM)</th>
+                            <th scope="col">Remaining (RM)</th>
+                            <th scope="col">Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody id="budgetTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 3: Savings Goal Tracker Card -->
+        <section class="ft-card mb-5" aria-label="Savings Goal Tracker">
+            <div class="ft-card-header">
+                <div class="ft-card-header-left">
+                    <div class="card-eyebrow">
+                        <i class="bi bi-trophy-fill me-1" aria-hidden="true"></i>Goal Tracker
+                    </div>
+                    <h2 class="card-title">Savings Goal</h2>
+                    <p class="card-sub">Progress towards your personal savings target.</p>
+                </div>
+            </div>
+
+            <div class="ft-card-body">
+                <div class="goal-header">
+                    <div class="goal-icon">
+                        <i class="bi bi-piggy-bank-fill" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <div class="goal-name" id="goalName">Emergency Fund</div>
+                        <div class="goal-label" id="goalAmounts">RM0.00 of RM0.00</div>
+                    </div>
+                </div>
+
+                <div class="goal-track" role="progressbar" aria-label="Savings goal progress" aria-valuemin="0"
+                    aria-valuemax="100" aria-valuenow="0" id="goalProgressBar">
+                    <div class="goal-fill" id="goalFill" style="width:0%;"></div>
+                </div>
+
+                <p class="goal-note" id="goalNote">Keep saving to reach your goal!</p>
+
+                <div class="goal-stats-row">
+                    <div class="goal-pill">
+                        <div class="gp-label">Saved</div>
+                        <div class="gp-value" id="goalSaved">RM0.00</div>
+                    </div>
+                    <div class="goal-pill">
+                        <div class="gp-label">Target</div>
+                        <div class="gp-value" id="goalTarget">RM0.00</div>
+                    </div>
+                    <div class="goal-pill">
+                        <div class="gp-label">Progress</div>
+                        <div class="gp-value" id="goalPct">0%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Unified Application Footer -->
+    <footer class="ft-footer">
+        <div class="container">
+            <p>FinTrack &copy; 2026. All Rights Reserved.</p>
+            <small>Developed for IMS566 Individual Project &mdash; Advanced Web Design Development &amp; Content Management</small>
+        </div>
+    </footer>
+
+    <!-- External Libraries & Application Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/budget.js"></script>
+
+    <!-- Budget Summary Calculations & Logout Handler -->
+    <script>
+        const budgets = (financeData && Array.isArray(financeData.budgets)) ? financeData.budgets : [];
+
+        const totalLimit = budgets.reduce((s, b) => s + (Number(b.limit || b.budget) || 0), 0);
+        const totalUsed = budgets.reduce((s, b) => s + (Number(b.spent) || 0), 0);
+        const totalLeft = totalLimit - totalUsed;
+
+        document.getElementById('totalBudget').textContent = formatCurrency(totalLimit);
+        document.getElementById('totalSpent').textContent = formatCurrency(totalUsed);
+        document.getElementById('budgetRemaining').textContent = formatCurrency(Math.max(totalLeft, 0));
+
+        displayBudgets();
+        displaySavingsGoal();
+
+        const logoutLink = document.getElementById("logoutLink");
+        if (logoutLink) {
+            logoutLink.addEventListener("click", function (e) {
+                e.preventDefault();
+                logoutCurrentUser();
+            });
+        }
+    </script>
+
+</body>
+
+</html>
