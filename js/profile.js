@@ -576,7 +576,8 @@ function validateBackup(backup) {
         !isValidDateString(dailyBudgetPlan.startDate) ||
         !isValidDateString(dailyBudgetPlan.endDate) ||
         dailyBudgetPlan.endDate < dailyBudgetPlan.startDate ||
-        !Array.isArray(dailyBudgetPlan.entries))) {
+        !Array.isArray(dailyBudgetPlan.entries) ||
+        (dailyBudgetPlan.topUps !== undefined && !Array.isArray(dailyBudgetPlan.topUps)))) {
         throw new Error("The backup contains an invalid daily budget plan.");
     }
     const cleanPlan = dailyBudgetPlan ? {
@@ -596,6 +597,20 @@ function validateBackup(backup) {
                 date: entry.date,
                 amount: Number(entry.amount),
                 note: safeText(entry.note, 100)
+            };
+        }),
+        topUps: (dailyBudgetPlan.topUps || []).map(function (item, index) {
+            if (!item || !isValidDateString(item.date) ||
+                !Number.isFinite(Number(item.amount)) || Number(item.amount) <= 0) {
+                throw new Error("The backup contains an invalid daily budget top-up.");
+            }
+            return {
+                id: typeof item.id === "string"
+                    ? item.id.replace(/[^a-z0-9_-]/gi, "").slice(0, 80)
+                    : "topup_import_" + index,
+                date: item.date,
+                amount: Number(item.amount),
+                note: safeText(item.note, 100) || "Top-Up / Allowance"
             };
         })
     } : null;

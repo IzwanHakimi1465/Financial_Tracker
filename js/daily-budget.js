@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     setupPlanModalEvents();
     setupExpenseFormEvents();
+    setupTopUpFormEvents();
     renderDailyBudgetPage();
 });
 
@@ -138,7 +139,8 @@ function setupPlanModalEvents() {
             startDate: startDate,
             endDate: endDate,
             totalDays: totalDays,
-            entries: []
+            entries: [],
+            topUps: []
         };
 
         saveDailyBudgetPlan(newPlan);
@@ -208,6 +210,58 @@ function setupExpenseFormEvents() {
     });
 }
 
+function setupTopUpFormEvents() {
+    const form = document.getElementById("addFundsForm");
+    const modalEl = document.getElementById("addFundsModal");
+    if (!form || !modalEl) return;
+
+    modalEl.addEventListener("show.bs.modal", function () {
+        form.reset();
+        document.getElementById("topUpDateInput").value = getTodayDateStr();
+        document.getElementById("topUpNoteInput").value = "Top-Up / Allowance";
+        const profile = getCurrentUserFinancialData().profile || {};
+        document.getElementById("topUpCurrencyLabel").textContent = profile.currency || "RM";
+        document.getElementById("topUpFormAlert").classList.add("d-none");
+    });
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const plan = getDailyBudgetPlan();
+        const alertBox = document.getElementById("topUpFormAlert");
+        const amount = parseFloat(document.getElementById("topUpAmountInput").value);
+        const note = document.getElementById("topUpNoteInput").value.trim();
+        const date = document.getElementById("topUpDateInput").value;
+
+        if (!plan) {
+            showAlert(alertBox, "Please create a daily budget plan first.", "danger");
+            return;
+        }
+        if (!date) {
+            showAlert(alertBox, "Please choose a valid date.", "danger");
+            return;
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+            showAlert(alertBox, "Please enter an amount greater than RM0.00.", "danger");
+            return;
+        }
+
+        if (!Array.isArray(plan.topUps)) {
+            plan.topUps = [];
+        }
+        plan.topUps.push({
+            id: "topup_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7),
+            amount: Number(amount.toFixed(2)),
+            note: note || "Top-Up / Allowance",
+            date: date
+        });
+        saveDailyBudgetPlan(plan);
+
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) modalInstance.hide();
+        renderDailyBudgetPage();
+    });
+}
+
 function showAlert(el, message, type) {
     if (!el) return;
     el.className = `alert alert-${type} py-2 px-3 mb-3 small fw-semibold`;
@@ -224,6 +278,11 @@ function calculateRollingMetrics(plan) {
     const totalDays = calculateInclusiveDays(plan.startDate, plan.endDate);
     const initialDailyBudget = plan.totalBudget / totalDays;
     const entries = Array.isArray(plan.entries) ? [...plan.entries] : [];
+    const topUps = Array.isArray(plan.topUps) ? plan.topUps : [];
+    const sumOfTopUps = topUps.reduce((sum, item) => {
+        return sum + Math.round((Number(item.amount) || 0) * 100);
+    }, 0) / 100;
+    const effectiveTotalBudget = Number(plan.totalBudget) + sumOfTopUps;
 
     const spentByDate = {};
     let totalSpent = 0;
@@ -237,7 +296,7 @@ function calculateRollingMetrics(plan) {
     const today = getTodayDateStr();
     const isExpired = today > plan.endDate;
 
-    let runningBalance = plan.totalBudget;
+    let runningBalance = effectiveTotalBudget;
     const dailySnapshot = {};
 
     for (let i = 0; i < totalDays; i++) {
@@ -265,7 +324,7 @@ function calculateRollingMetrics(plan) {
         runningBalance -= spentThisDay;
     }
 
-    const remainingBalance = plan.totalBudget - totalSpent;
+    const remainingBalance = effectiveTotalBudget - totalSpent;
 
     let activeReferenceDate = today;
     if (today < plan.startDate) {
@@ -281,15 +340,8 @@ function calculateRollingMetrics(plan) {
     }
 
     let currentDailyBudget = 0;
-    if (!isExpired && remainingBalance > 0) {
-        const spentOnRefDate = spentByDate[activeReferenceDate] || 0;
-        if (spentOnRefDate > 0 && remainingDays > 1) {
-            currentDailyBudget = remainingBalance / (remainingDays - 1);
-        } else if (spentOnRefDate > 0 && remainingDays === 1) {
-            currentDailyBudget = remainingBalance;
-        } else {
-            currentDailyBudget = remainingBalance / remainingDays;
-        }
+    if (!isExpired && remainingBalance > 0 && remainingDays > 0) {
+        currentDailyBudget = remainingBalance / remainingDays;
     }
 
     const todaySpent = spentByDate[activeReferenceDate] || 0;
@@ -307,6 +359,8 @@ function calculateRollingMetrics(plan) {
     return {
         totalDays,
         initialDailyBudget,
+        sumOfTopUps,
+        effectiveTotalBudget,
         totalSpent,
         remainingBalance,
         remainingDays,
@@ -349,10 +403,13 @@ function renderDailyBudgetPage() {
     const remEl = document.getElementById("remainingBalance");
     remEl.textContent = formatRM(metrics.remainingBalance);
     remEl.className = metrics.remainingBalance < 0 ? "stat-value sv-expense" : "stat-value sv-balance";
-    document.getElementById("totalBudgetSub").textContent = `Out of ${formatRM(plan.totalBudget)} total budget`;
+    document.getElementById("totalBudgetSub").textContent =
+        `Base: ${formatRM(plan.totalBudget)} + Added: ${formatRM(metrics.sumOfTopUps)}`;
 
     document.getElementById("totalDailySpent").textContent = formatRM(metrics.totalSpent);
-    const pctUsed = plan.totalBudget > 0 ? Math.min(100, (metrics.totalSpent / plan.totalBudget) * 100) : 0;
+    const pctUsed = metrics.effectiveTotalBudget > 0
+        ? Math.min(100, (metrics.totalSpent / metrics.effectiveTotalBudget) * 100)
+        : 0;
     document.getElementById("spentPercentSub").textContent = `${pctUsed.toFixed(1)}% of budget used`;
 
     document.getElementById("remainingDays").textContent = `${metrics.remainingDays} Day${metrics.remainingDays === 1 ? "" : "s"}`;
@@ -371,16 +428,19 @@ function renderDailyBudgetPage() {
 
     const expiredAlert = document.getElementById("expiredPlanAlert");
     const logBtn = document.getElementById("logExpenseBtn");
+    const addFundsBtn = document.getElementById("addFundsBtn");
     if (metrics.isExpired) {
         expiredAlert.classList.remove("d-none");
         logBtn.disabled = true;
+        addFundsBtn.disabled = true;
     } else {
         expiredAlert.classList.add("d-none");
         logBtn.disabled = false;
+        addFundsBtn.disabled = false;
     }
 
     document.getElementById("progressBarLabel").textContent =
-        `${formatRM(metrics.totalSpent)} / ${formatRM(plan.totalBudget)} (${pctUsed.toFixed(1)}%)`;
+        `${formatRM(metrics.totalSpent)} / ${formatRM(metrics.effectiveTotalBudget)} (${pctUsed.toFixed(1)}%)`;
 
     const fillEl = document.getElementById("dailyProgressFill");
     fillEl.style.width = `${Math.min(100, pctUsed)}%`;
@@ -411,6 +471,7 @@ function renderDailyBudgetPage() {
     }
 
     renderSpendingHistoryTable(plan, metrics.dailySnapshot);
+    renderTopUpHistoryTable(plan);
 }
 
 function renderSpendingHistoryTable(plan, dailySnapshot) {
@@ -446,6 +507,42 @@ function renderSpendingHistoryTable(plan, dailySnapshot) {
             </tr>
         `;
     }).join("");
+}
+
+function renderTopUpHistoryTable(plan) {
+    const tbody = document.getElementById("dailyTopUpBody");
+    const countLabel = document.getElementById("topUpCountLabel");
+    const topUps = Array.isArray(plan.topUps) ? [...plan.topUps] : [];
+
+    countLabel.textContent = `${topUps.length} ${topUps.length === 1 ? "addition" : "additions"}`;
+    if (topUps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">No added funds recorded yet.</td></tr>`;
+        return;
+    }
+
+    topUps.sort((a, b) => b.date.localeCompare(a.date));
+    tbody.innerHTML = topUps.map(item => `
+        <tr>
+            <td class="txn-date">${formatDisplayDate(item.date)}</td>
+            <td class="txn-category">${escapeHtml(item.note || "Top-Up / Allowance")}</td>
+            <td class="txn-amount amt-income"><span class="pill pill-income me-1">+</span>${formatRM(item.amount)}</td>
+            <td class="text-end">
+                <button type="button" class="btn-delete-txn" onclick="deleteDailyTopUp('${item.id}')"
+                    title="Delete added funds" aria-label="Delete added funds">
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                </button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+function deleteDailyTopUp(topUpId) {
+    const plan = getDailyBudgetPlan();
+    if (!plan || !Array.isArray(plan.topUps)) return;
+
+    plan.topUps = plan.topUps.filter(item => item.id !== topUpId);
+    saveDailyBudgetPlan(plan);
+    renderDailyBudgetPage();
 }
 
 function deleteDailyEntry(entryId) {

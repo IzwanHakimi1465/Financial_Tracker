@@ -258,6 +258,10 @@
                                 <button type="submit" id="logExpenseBtn" class="btn-add w-100 justify-content-center">
                                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Record Spending
                                 </button>
+                                <button type="button" id="addFundsBtn" class="btn-edit-goal w-100 mt-2"
+                                    data-bs-toggle="modal" data-bs-target="#addFundsModal">
+                                    <i class="bi bi-cash-coin me-1" aria-hidden="true"></i>+ Add Funds / Allowance
+                                </button>
                             </form>
                         </div>
                     </div>
@@ -294,6 +298,34 @@
                                 </tbody>
                             </table>
                         </div>
+
+                        <div class="txn-header mt-3">
+                            <div>
+                                <div class="card-eyebrow">
+                                    <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Top-Up Log
+                                </div>
+                                <h3 class="card-title">Added Funds History</h3>
+                            </div>
+                            <span class="stat-sub" id="topUpCountLabel">0 additions</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="ft-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Source / Note</th>
+                                        <th scope="col">Added</th>
+                                        <th scope="col" class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dailyTopUpBody">
+                                    <tr>
+                                        <td colspan="4" class="empty-msg">No added funds recorded yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -301,6 +333,58 @@
         </div>
 
     </main>
+
+    <div class="modal fade ft-modal" id="addFundsModal" tabindex="-1" aria-labelledby="addFundsModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <div class="card-eyebrow">
+                            <i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Budget Top-Up
+                        </div>
+                        <h5 class="modal-title fw-bold" id="addFundsModalLabel">Add Funds / Allowance</h5>
+                    </div>
+                    <button type="button" class="btn-close"
+                        style="filter: invert(0.6) sepia(1) saturate(3) hue-rotate(5deg);" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+
+                <form id="addFundsForm">
+                    <div class="modal-body">
+                        <div id="topUpFormAlert" class="alert d-none py-2 px-3 mb-3 small fw-semibold" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label for="topUpAmountInput" class="ft-form-label">Amount (<span id="topUpCurrencyLabel">RM</span>) <span class="text-danger">*</span></label>
+                            <input type="number" id="topUpAmountInput" class="ft-form-control"
+                                placeholder="e.g. 50.00" step="0.01" min="0.01" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="topUpNoteInput" class="ft-form-label">Source / Note</label>
+                            <input type="text" id="topUpNoteInput" class="ft-form-control"
+                                placeholder="e.g. Elaun, Duit Belanja, Side Income" maxlength="60">
+                        </div>
+
+                        <div>
+                            <label for="topUpDateInput" class="ft-form-label">Date <span class="text-danger">*</span></label>
+                            <input type="date" id="topUpDateInput" class="ft-form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                            style="border-radius: var(--r-sm); font-weight: 600; font-size: .88rem; color: var(--txt-mid); border-color: var(--border-subtle);">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn-add">
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i> Add Funds
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <div class="modal fade ft-modal" id="createPlanModal" tabindex="-1" aria-labelledby="createPlanModalLabel"
         aria-hidden="true">
